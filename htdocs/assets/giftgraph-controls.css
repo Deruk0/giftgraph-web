@@ -1,19 +1,19 @@
 /* Shared button surfaces make actions and selected options recognizable. */
 :root, html[data-theme='light'] {
-  --button-surface: #fff;
-  --button-border: rgba(32,40,43,.16);
-  --button-highlight: transparent;
-  --button-shadow: none;
+  --button-surface: rgba(255,255,255,.36);
+  --button-border: rgba(255,255,255,.65);
+  --button-highlight: rgba(255,255,255,.55);
+  --button-shadow: 0 3px 8px rgba(35,61,113,.07);
 }
 html[data-theme='dark'] {
-  --button-surface: #272f32;
-  --button-border: rgba(237,241,242,.16);
-  --button-highlight: transparent;
-  --button-shadow: none;
+  --button-surface: rgba(107,134,185,.16);
+  --button-border: rgba(218,233,255,.2);
+  --button-highlight: rgba(255,255,255,.55);
+  --button-shadow: 0 3px 8px rgba(35,61,113,.07);
 }
 :root {
-  --button-selected: color-mix(in srgb, var(--accent) 10%, var(--button-surface));
-  --button-selected-border: color-mix(in srgb, var(--accent) 65%, var(--button-border));
+  --button-selected: color-mix(in srgb, var(--accent) 7%, var(--button-surface));
+  --button-selected-border: color-mix(in srgb, var(--accent) 30%, var(--button-border));
   --button-hover: color-mix(in srgb, var(--accent) 8%, var(--button-surface));
 }
 :is(.mode-choice, .tb-choice, .palette-card, .tb-palette, .control-btn, .text-btn, .icon-btn, .tb-btn, .tb-icon, .gg-node-close, .gg-node-action, .gg-node-neighbor, .gg-node-more-peers),
@@ -21,8 +21,8 @@ html[data-theme='dark'] {
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--button-border);
-  border-radius: 8px;
-  background: var(--button-surface);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255,255,255,.12), transparent), var(--button-surface);
   color: var(--ink);
   box-shadow: var(--button-shadow), inset 0 1px 0 var(--button-highlight);
   line-height: 1.35;
@@ -52,8 +52,8 @@ html[data-theme='dark'] {
   background: var(--button-selected);
   border-color: var(--button-selected-border);
   color: var(--ink);
-  box-shadow: var(--button-shadow), inset 0 1px 0 var(--button-highlight), inset 3px 0 0 var(--accent);
-  font-weight: 500;
+  box-shadow: var(--button-shadow), inset 0 1px 0 var(--button-highlight), inset 0 0 0 1px var(--button-selected-border);
+  font-weight: 600;
 }
 :is(.mode-choice, .tb-choice).active::before { color: var(--accent); margin: 0; }
 .palette-list, .tb-palettes { gap: 10px; }
@@ -70,8 +70,8 @@ html[data-theme='dark'] {
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--button-border);
-  border-radius: 8px;
-  background: var(--button-surface);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255,255,255,.12), transparent), var(--button-surface);
   color: var(--ink);
   box-shadow: var(--button-shadow);
   justify-content: center;
@@ -87,7 +87,7 @@ html[data-theme='dark'] {
 }
 .icon-btn.danger, .tb-btn.danger { color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
 .icon-btn.danger:hover, .tb-btn.danger:hover { color: var(--danger); border-color: var(--button-border); }
-.text-btn.open { color: var(--accent); border-color: var(--line); }
+.text-btn.open { color: var(--accent); border-color: var(--button-border); padding-inline: 18px; }
 @media (hover: hover) {
   :is(.mode-choice, .tb-choice, .palette-card, .tb-palette, .control-btn, .text-btn, .icon-btn, .tb-btn, .tb-icon, .gg-node-close, .gg-node-action, .gg-node-neighbor, .gg-node-more-peers):hover,
   .gg-node-extra summary:hover, .gg-confirm-actions button:hover {
@@ -97,3 +97,10 @@ html[data-theme='dark'] {
 }
 :is(.mode-choice, .tb-choice, .palette-card, .tb-palette, .control-btn, .text-btn, .icon-btn, .tb-btn, .tb-icon, .gg-node-close, .gg-node-action, .gg-node-neighbor, .gg-node-more-peers):active,
 .gg-node-extra summary:active, .gg-confirm-actions button:active { transform: scale(.97); box-shadow: none; }
+
+.mode-row, .tb-mode-row, .auto-delete-row, .tb-auto-row { padding: 4px; gap: 4px; border-radius: 26px; background: color-mix(in srgb,var(--ink) 5%,transparent); box-shadow: inset 0 1px 3px rgba(25,45,85,.045); }
+:is(.mode-row,.tb-mode-row,.auto-delete-row,.tb-auto-row) > button { border-color: transparent; background: transparent; box-shadow: none; }
+:is(.mode-row,.tb-mode-row,.auto-delete-row,.tb-auto-row) > button.active { background: var(--button-surface); border-color: var(--button-border); box-shadow: var(--button-shadow), inset 0 1px 0 var(--button-highlight); }
+.palette-card, .tb-palette { border-radius: 20px; }
+.mode-choice.active::before, .tb-choice.active::before { content: none; }
+.gg-node-extra summary { border-radius: 22px; }

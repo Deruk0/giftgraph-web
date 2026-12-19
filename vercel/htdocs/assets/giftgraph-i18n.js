@@ -16,7 +16,7 @@
     ['Графы подарков Telegram: участники, связи и найденные пути', 'Telegram gift graphs: people, connections and discovered paths'],
     ['Твои сохранённые карты связей в цифрах.', 'Your saved connection maps in numbers.'],
     ['Найди человека, название или дату.', 'Find a person, title, or date.'],
-    ['зелёный акцент и спокойные нейтральные тона', 'teal accents and quiet neutral tones'],
+    ['фиолетовый акцент и прозрачное стекло', 'violet accents and translucent glass'],
     ['синий акцент и нейтральные тона', 'blue accents and neutral tones'],
     ['розовый акцент и нейтральные тона', 'rose accents and neutral tones'],
     ['серебряные оттенки и спокойный контраст', 'silver tones and subtle contrast'],
@@ -30,7 +30,7 @@
     ['Графы', 'Graphs'],
     ['Связей на узел', 'Links per node'],
     ['Совет', 'Tip'],
-    ['По умолчанию включена тема Atlas Teal; в настройках можно выбрать палитру и вручную настроить акценты.', 'Atlas Teal is the default theme; settings let you choose a palette and tune accents manually.'],
+    ['По умолчанию включена тема Studio Violet; в настройках можно выбрать палитру и вручную настроить акценты.', 'Studio Violet is the default theme; settings let you choose a palette and tune accents manually.'],
     ['Сохраненные графы', 'Saved graphs'],
     ['Сохранённые графы', 'Saved graphs'],
     ['список графов', 'graph list'],
@@ -329,12 +329,14 @@
     var links = formatNumberUnit('link', degree, lang);
     if (lang === 'en') {
       if (info.kind === 'start') return 'Search start: ' + label + ' · ' + links;
+      if (info.kind === 'end') return 'Chain end: ' + label + ' · ' + links;
       if (info.kind === 'path') return 'On path: ' + label + ' · ' + links;
       if (info.kind === 'bot') return 'Bot · ' + links;
       if (info.kind === 'anonymous' || info.anonymous) return 'Anonymous sender · ' + links;
       return label + ' · ' + links;
     }
     if (info.kind === 'start') return 'Начало поиска: ' + label + ' · ' + links;
+    if (info.kind === 'end') return 'Конец цепочки: ' + label + ' · ' + links;
     if (info.kind === 'path') return 'На пути: ' + label + ' · ' + links;
     if (info.kind === 'bot') return 'Бот · ' + links;
     if (info.kind === 'anonymous' || info.anonymous) return 'Анонимный отправитель · ' + links;

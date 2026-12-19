@@ -117,15 +117,35 @@
   frame.prepend(handle);
   var swipe;
   frame.addEventListener('pointerdown', function (event) {
-    if (!media.matches || event.pointerType !== 'touch' || event.target.closest('button,input,a')) return;
+    if (!media.matches || !panel.classList.contains('open') || event.isPrimary === false || event.button > 0 || event.target.closest('button,input,a')) return;
     if (!event.target.closest('.sheet-handle,.panel-head,.tb-panel-head')) return;
-    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    swipe = { id: event.pointerId, y: event.clientY, distance: 0, lastY: event.clientY, time: event.timeStamp, velocity: 0 };
+    frame.setPointerCapture(event.pointerId);
+    frame.classList.add('sheet-dragging');
   });
-  frame.addEventListener('pointerup', function (event) {
-    if (swipe && swipe.id === event.pointerId && event.clientY - swipe.y > 70 && Math.abs(event.clientX - swipe.x) < 60) close.click();
+  frame.addEventListener('pointermove', function (event) {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    var elapsed = event.timeStamp - swipe.time;
+    if (elapsed > 0) swipe.velocity = (event.clientY - swipe.lastY) / elapsed;
+    swipe.lastY = event.clientY;
+    swipe.time = event.timeStamp;
+    swipe.distance = Math.max(0, event.clientY - swipe.y);
+    frame.style.setProperty('--sheet-drag', swipe.distance + 'px');
+    event.preventDefault();
+  });
+  function finishSwipe(event) {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    var dismiss = event.type === 'pointerup' && (swipe.distance >= Math.min(80, frame.offsetHeight * .18) ||
+      (swipe.distance > 24 && swipe.velocity > .45 && event.timeStamp - swipe.time < 100));
     swipe = null;
-  });
-  frame.addEventListener('pointercancel', function () { swipe = null; });
+    frame.classList.remove('sheet-dragging');
+    if (dismiss) close.click();
+    frame.style.removeProperty('--sheet-drag');
+    if (frame.hasPointerCapture(event.pointerId)) frame.releasePointerCapture(event.pointerId);
+  }
+  frame.addEventListener('pointerup', finishSwipe);
+  frame.addEventListener('pointercancel', finishSwipe);
+  frame.addEventListener('lostpointercapture', finishSwipe);
 
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Tab' || !panel.classList.contains('open')) return;

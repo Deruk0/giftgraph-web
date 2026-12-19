@@ -56,6 +56,32 @@ test('numeric IDs, anonymous nodes and invalid labels do not become profile link
   assert.equal(vm.runInContext("nodeDetailsData('missing', getGraphMeta())", context), null);
 });
 
+test('profile actions support bots and ID-only participants but never anonymous senders', () => {
+  const { context, elements } = fixture({ nodes: {
+    robot: { label: '@robot', is_bot: true },
+    id_7861819283: { label: 'No username' },
+    '123456': { label: 'No username' },
+    id_987654: { anonymous: true }
+  }, edges: [] });
+  assert.equal(vm.runInContext("nodeDetailsData('id_7861819283', getGraphMeta()).profileUrl", context), 'tg://user?id=7861819283');
+  assert.equal(vm.runInContext("nodeDetailsData('123456', getGraphMeta()).profileUrl", context), 'tg://user?id=123456');
+  assert.equal(vm.runInContext("nodeDetailsData('id_987654', getGraphMeta()).profileUrl", context), '');
+  const opened = [];
+  context.window.Telegram = { WebApp: { platform: 'android', openTelegramLink: url => opened.push(url) } };
+  vm.runInContext("showNodeDetails('robot')", context);
+  function find(node, className) {
+    if ((node.className || '').split(' ').includes(className)) return node;
+    for (const child of node.children) { const result = find(child, className); if (result) return result; }
+  }
+  const profile = find(elements['giftgraph-node-details'], 'gg-node-profile');
+  let prevented = false;
+  profile.listeners.click({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.deepEqual(opened, ['https://t.me/robot']);
+  vm.runInContext("showNodeDetails('id_7861819283')", context);
+  assert.equal(find(elements['giftgraph-node-details'], 'gg-node-profile').href, 'tg://user?id=7861819283');
+});
+
 test('selection opens details, replaces stale content and closes on empty canvas or close button', () => {
   const label = '<b>Alice</b>';
   const { context, elements, events } = fixture({ nodes: {

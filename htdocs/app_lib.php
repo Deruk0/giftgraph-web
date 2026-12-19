@@ -317,7 +317,7 @@ HTML;
         <button type="button" class="tb-choice" data-gg-mode-choice="dark">Темная</button>
       </div>
       <div class="tb-palettes">
-        <button type="button" class="tb-palette" data-gg-palette-choice="ember"><span>Atlas Teal</span><i class="tb-swatch" style="--a:#146b62;--b:#79aaa3;--c:#dcece8"></i></button>
+        <button type="button" class="tb-palette" data-gg-palette-choice="ember"><span>Studio Violet</span><i class="tb-swatch" style="--a:#7357db;--b:#a693e9;--c:#e3dcfa"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="reef"><span>Signal Blue</span><i class="tb-swatch" style="--a:#356ddc;--b:#7ca6ed;--c:#dce8ff"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="iris"><span>Rose Index</span><i class="tb-swatch" style="--a:#bd497f;--b:#df95b5;--c:#f9dcea"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="graphite"><span>Ink Contrast</span><i class="tb-swatch" style="--a:#526078;--b:#8f9aaf;--c:#dce1ed"></i></button>

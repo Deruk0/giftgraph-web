@@ -1,28 +1,67 @@
-/* GiftGraph surface compatibility layer. Atlas direction informed by
- * unslop by Damir Sokolovsky, CC BY 4.0: https://github.com/heydamir/unslop */
+/* GiftGraph: translucent iPhone-inspired materials.
+ * Progressive enhancement: solid readable surfaces without backdrop-filter. */
 :root, html[data-theme='light'] {
   color-scheme: light;
-  --glass-page-bg: #f7f8f8; --glass-page-fg: #20282b;
-  --glass-menu-surface: #fff; --glass-modal-tint: #fff;
-  --glass-border: rgba(32,40,43,.12); --glass-rim-top: transparent;
-  --glass-rim-hairline: transparent; --glass-rim-bottom: transparent;
-  --glass-shadow: 0 4px 16px rgba(20,30,34,.06);
-  --glass-menu-shadow: 0 8px 32px rgba(20,30,34,.1);
-  --glass-scrim: rgba(20,28,32,.36);
+  --glass-page-bg: #eceef4; --glass-page-fg: #18243a;
+  --glass-tint: rgba(255,255,255,.36);
+  --glass-top: rgba(255,255,255,.64); --glass-bottom: rgba(255,255,255,.22);
+  --glass-border: rgba(255,255,255,.62);
+  --glass-rim-top: rgba(255,255,255,.95); --glass-rim-bottom: rgba(255,255,255,.16);
+  --glass-shadow: 0 12px 32px rgba(42,65,112,.09), 0 2px 6px rgba(42,65,112,.035);
+  --glass-menu-shadow: 0 20px 56px rgba(34,53,98,.18), 0 3px 10px rgba(34,53,98,.06);
+  --glass-menu-surface: rgba(246,249,255,.64);
+  --glass-modal-tint: rgba(246,249,255,.82);
+  --glass-scrim: rgba(26,40,72,.22);
+  --wallpaper-primary: color-mix(in srgb,var(--accent) 42%,transparent);
+  --wallpaper-secondary: color-mix(in srgb,var(--accent-2) 58%,transparent);
+  --wallpaper-soft: color-mix(in srgb,var(--accent-2) 32%,transparent);
+  --wallpaper-light: rgba(255,255,255,.9);
 }
 html[data-theme='dark'] {
   color-scheme: dark;
-  --glass-page-bg: #15191b; --glass-page-fg: #edf1f2;
-  --glass-menu-surface: #202628; --glass-modal-tint: #202628;
-  --glass-border: rgba(237,241,242,.12);
-  --glass-shadow: none; --glass-menu-shadow: none;
-  --glass-scrim: rgba(0,0,0,.56);
+  --glass-page-bg: #0e111b; --glass-page-fg: #f2f5ff;
+  --glass-tint: color-mix(in srgb,var(--accent) 6%,rgba(28,31,42,.5));
+  --glass-top: rgba(150,160,185,.16); --glass-bottom: rgba(20,22,32,.3);
+  --glass-border: rgba(218,233,255,.2);
+  --glass-rim-top: rgba(230,241,255,.32); --glass-rim-bottom: rgba(135,161,215,.08);
+  --glass-shadow: 0 12px 36px rgba(0,5,23,.2), 0 2px 6px rgba(0,5,23,.12);
+  --glass-menu-shadow: 0 20px 60px rgba(0,4,20,.4);
+  --glass-menu-surface: color-mix(in srgb,var(--accent) 5%,rgba(28,31,42,.76));
+  --glass-modal-tint: color-mix(in srgb,var(--accent) 5%,rgba(28,31,42,.94));
+  --glass-scrim: rgba(0,5,20,.42);
+  --wallpaper-primary: color-mix(in srgb,var(--accent) 26%,transparent);
+  --wallpaper-secondary: color-mix(in srgb,var(--accent-2) 24%,transparent);
+  --wallpaper-soft: color-mix(in srgb,var(--accent-2) 20%,transparent);
+  --wallpaper-light: rgba(255,255,255,.025);
 }
 .liquid-glass-backdrop { position: relative; isolation: isolate; background: var(--glass-page-bg); color: var(--glass-page-fg); }
-.liquid-glass { position: relative; border: 1px solid var(--glass-border); background: var(--glass-menu-surface); box-shadow: none; }
-.liquid-glass--hover { transition: background .16s ease-out; }
-.liquid-glass--hover:hover { background: var(--panel-strong); }
-.liquid-glass-chip { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
-.liquid-glass-menu { background: var(--glass-menu-surface); border: 1px solid var(--glass-border); box-shadow: var(--glass-menu-shadow); border-radius: 12px; }
-.liquid-glass--modal { background: var(--glass-modal-tint); border-radius: 20px; }
+.liquid-glass-backdrop::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 70% at 96% 4%, var(--wallpaper-primary), transparent 78%),
+    radial-gradient(ellipse 75% 65% at -8% 66%, var(--wallpaper-secondary), transparent 78%),
+    radial-gradient(ellipse 80% 70% at 86% 110%, var(--wallpaper-soft), transparent 72%),
+    radial-gradient(ellipse 70% 55% at 15% -10%, var(--wallpaper-light), transparent 82%);
+}
+.liquid-glass, .liquid-glass-menu {
+  position: relative;
+  color: var(--glass-page-fg);
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(155deg,var(--glass-top),var(--glass-bottom)), var(--glass-tint);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim-top), inset 0 -1px 0 var(--glass-rim-bottom);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+.liquid-glass-menu { background: var(--glass-menu-surface); box-shadow: var(--glass-menu-shadow), inset 0 1px 0 var(--glass-rim-top); border-radius: 28px; }
+.liquid-glass--modal { background: linear-gradient(155deg,var(--glass-top),transparent),var(--glass-modal-tint); backdrop-filter: blur(40px) saturate(150%); -webkit-backdrop-filter: blur(40px) saturate(150%); border-radius: 32px; }
+.liquid-glass--hover { transition: background .2s ease, box-shadow .2s ease; }
+.liquid-glass-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--glass-border); background: var(--glass-tint); box-shadow: inset 0 1px 0 var(--glass-rim-top); }
 .liquid-glass-scrim { position: fixed; inset: 0; display: grid; place-items: center; background: var(--glass-scrim); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass,.liquid-glass-menu { background: #edf3fc; }
+  html[data-theme='dark'] :is(.liquid-glass,.liquid-glass-menu) { background: #1c2a44; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass,.liquid-glass-menu { background: #edf3fc; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-theme='dark'] :is(.liquid-glass,.liquid-glass-menu) { background: #1c2a44; }
+}

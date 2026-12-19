@@ -84,7 +84,7 @@ $edgePulse = $totalNodes > 0 ? round($totalEdges / max(1, $totalNodes), 1) : 0;
     </div>
     <div class="console-note">
       <strong>Совет</strong>
-      <p>По умолчанию включена тема Atlas Teal; в настройках можно выбрать палитру и вручную настроить акценты.</p>
+      <p>По умолчанию включена тема Studio Violet; в настройках можно выбрать палитру и вручную настроить акценты.</p>
     </div>
   </aside>
 
@@ -126,7 +126,7 @@ $edgePulse = $totalNodes > 0 ? round($totalEdges / max(1, $totalNodes), 1) : 0;
             <span class="graph-meta">
               <span><?= $nodes ?> узлов</span>
               <span><?= $edges ?> ребер</span>
-              <span><?= gg_escape($created) ?></span>
+              <span><?= gg_escape(explode(" ", $created, 2)[0]) ?></span>
               <?php if ($pathLength > 0): ?><span>путь <?= $pathLength ?> шаг.</span><?php endif; ?>
             </span>
           </span>
@@ -229,10 +229,10 @@ $edgePulse = $totalNodes > 0 ? round($totalEdges / max(1, $totalNodes), 1) : 0;
         <div class="palette-list" aria-label="Цветовые темы">
           <button type="button" class="palette-card" data-palette-choice="ember">
             <span>
-              <strong>Atlas Teal</strong>
-              <small>зелёный акцент и спокойные нейтральные тона</small>
+              <strong>Studio Violet</strong>
+              <small>фиолетовый акцент и прозрачное стекло</small>
             </span>
-            <i style="--a:#146b62;--b:#79aaa3;--c:#dcece8"></i>
+            <i style="--a:#7357db;--b:#a693e9;--c:#e3dcfa"></i>
           </button>
           <button type="button" class="palette-card" data-palette-choice="reef">
             <span>

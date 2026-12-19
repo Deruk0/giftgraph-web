@@ -19,8 +19,8 @@
   };
   var themeDefaults = {
     ember: {
-      dark: { accent:'#8bd0c3', accent2:'#589e91', accent3:'#c9e8e1' },
-      light:{ accent:'#146b62', accent2:'#79aaa3', accent3:'#dcece8' }
+      dark: { accent:'#bca6ff', accent2:'#947cd5', accent3:'#d9cbff' },
+      light:{ accent:'#7357db', accent2:'#a693e9', accent3:'#e3dcfa' }
     },
     reef: {
       dark: { accent:'#9bbfff', accent2:'#678ed6', accent3:'#d2e2ff' },

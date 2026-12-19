@@ -139,7 +139,7 @@ def _login_page():
             '<title>GiftGraph</title>' + MINIAPP_ASSETS +
             '<script src="/assets/giftgraph-theme.js"></script>'
             '<link rel="stylesheet" href="/assets/giftgraph-home.css">'
-            '</head><body data-auth-required="true"><main class="auth-shell">'
+            '</head><body class="liquid-glass-backdrop" data-auth-required="true"><main class="auth-shell">'
             '<section class="auth-card"><div class="brand"><span class="brand-mark" aria-hidden="true">'
             '<svg viewBox="0 0 48 48"><path d="M8 28C15 11 33 7 40 20"/><path d="M9 29C18 39 34 39 41 22"/>'
             '<circle cx="13" cy="28" r="3.6"/><circle cx="32" cy="13" r="3.6"/>'
@@ -278,7 +278,7 @@ TOOLBAR_HTML = """
         <button type="button" class="tb-choice" data-gg-mode-choice="dark">Темная</button>
       </div>
       <div class="tb-palettes">
-        <button type="button" class="tb-palette" data-gg-palette-choice="ember"><span>Atlas Teal</span><i class="tb-swatch" style="--a:#146b62;--b:#79aaa3;--c:#dcece8"></i></button>
+        <button type="button" class="tb-palette" data-gg-palette-choice="ember"><span>Studio Violet</span><i class="tb-swatch" style="--a:#7357db;--b:#a693e9;--c:#e3dcfa"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="reef"><span>Signal Blue</span><i class="tb-swatch" style="--a:#356ddc;--b:#7ca6ed;--c:#dce8ff"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="iris"><span>Rose Index</span><i class="tb-swatch" style="--a:#bd497f;--b:#df95b5;--c:#f9dcea"></i></button>
         <button type="button" class="tb-palette" data-gg-palette-choice="graphite"><span>Ink Contrast</span><i class="tb-swatch" style="--a:#526078;--b:#8f9aaf;--c:#dce1ed"></i></button>
@@ -430,7 +430,7 @@ HOME_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="console-note">
       <strong>Совет</strong>
-      <p>По умолчанию включена тема Atlas Teal; в настройках можно выбрать палитру и вручную настроить акценты.</p>
+      <p>По умолчанию включена тема Studio Violet; в настройках можно выбрать палитру и вручную настроить акценты.</p>
     </div>
   </aside>
 
@@ -563,7 +563,7 @@ HOME_TEMPLATE = r"""<!DOCTYPE html>
         <p class="section-kicker">темы</p>
         <h3>Цветовые наборы</h3>
         <div class="palette-list" aria-label="Цветовые темы">
-          <button type="button" class="palette-card" data-palette-choice="ember"><span><strong>Atlas Teal</strong><small>зелёный акцент и спокойные нейтральные тона</small></span><i style="--a:#146b62;--b:#79aaa3;--c:#dcece8"></i></button>
+          <button type="button" class="palette-card" data-palette-choice="ember"><span><strong>Studio Violet</strong><small>фиолетовый акцент и прозрачное стекло</small></span><i style="--a:#7357db;--b:#a693e9;--c:#e3dcfa"></i></button>
           <button type="button" class="palette-card" data-palette-choice="reef"><span><strong>Signal Blue</strong><small>синий акцент и нейтральные тона</small></span><i style="--a:#356ddc;--b:#7ca6ed;--c:#dce8ff"></i></button>
           <button type="button" class="palette-card" data-palette-choice="iris"><span><strong>Rose Index</strong><small>розовый акцент и нейтральные тона</small></span><i style="--a:#bd497f;--b:#df95b5;--c:#f9dcea"></i></button>
           <button type="button" class="palette-card" data-palette-choice="graphite"><span><strong>Ink Contrast</strong><small>серебряные оттенки и спокойный контраст</small></span><i style="--a:#526078;--b:#8f9aaf;--c:#dce1ed"></i></button>
@@ -621,7 +621,7 @@ def home():
                 "label": label,
                 "nodes": nodes,
                 "edges": edges,
-                "created": created,
+                "created": created.split(" ", 1)[0],
                 "path_length": int(info.get("path_length", 0) or 0),
                 "search": search,
                 "flow": flow,

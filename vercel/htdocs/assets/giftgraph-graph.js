@@ -21,19 +21,19 @@
   var autoDeleteTimer = 0;
   var graphPalettes = {
     ember: {
-      dark: { start:'#edf1f2', regular:'#6ba99f', path:'#8bd0c3', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#8a999d', edgePath:'#a6d9cf', font:'#edf1f2' },
-      light:{ start:'#20282b', regular:'#79aaa3', path:'#146b62', anonymous:'#ef8a24', bot:'#149d88', promo:'#d68112', edge:'#879396', edgePath:'#146b62', font:'#20282b' }
+      dark: { start:'#edf1f2', regular:'#947cd5', path:'#bca6ff', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#8a999d', edgePath:'#c7b0ff', font:'#edf1f2' },
+      light:{ start:'#18243a', regular:'#a693e9', path:'#7357db', anonymous:'#ef8a24', bot:'#149d88', promo:'#d68112', edge:'#879396', edgePath:'#7357db', font:'#18243a' }
     },
     reef: {
-      dark: { start:'#fbfdff', regular:'#5d8df3', path:'#9bbfff', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#8494ab', edgePath:'#9fc1ff', font:'#eff5ff' },
+      dark: { start:'#fbfdff', regular:'#678ed6', path:'#9bbfff', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#8494ab', edgePath:'#9fc1ff', font:'#eff5ff' },
       light:{ start:'#11151d', regular:'#7ca6ed', path:'#356ddc', anonymous:'#ef8a24', bot:'#149d88', promo:'#d68112', edge:'#738191', edgePath:'#356ddc', font:'#11151d' }
     },
     iris: {
-      dark: { start:'#edf1f2', regular:'#d8689a', path:'#f5a3c7', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#997c8a', edgePath:'#ffadd0', font:'#fff0f6' },
+      dark: { start:'#edf1f2', regular:'#cc789f', path:'#f5a3c7', anonymous:'#ffaf5f', bot:'#45d3be', promo:'#f6c85f', edge:'#997c8a', edgePath:'#ffadd0', font:'#fff0f6' },
       light:{ start:'#181113', regular:'#df95b5', path:'#bd497f', anonymous:'#ef8a24', bot:'#149d88', promo:'#d68112', edge:'#826f76', edgePath:'#bd497f', font:'#181113' }
     },
     graphite: {
-      dark: { start:'#fff8ec', regular:'#cdb79b', path:'#c2cee5', anonymous:'#ffb46c', bot:'#54d1bf', promo:'#f6cb6b', edge:'#978a7b', edgePath:'#c2cee5', font:'#f5ecdf' },
+      dark: { start:'#fff8ec', regular:'#97a6c1', path:'#c2cee5', anonymous:'#ffb46c', bot:'#54d1bf', promo:'#f6cb6b', edge:'#978a7b', edgePath:'#c2cee5', font:'#f5ecdf' },
       light:{ start:'#14110d', regular:'#8f9aaf', path:'#526078', anonymous:'#d9791f', bot:'#1c8f7f', promo:'#b7791f', edge:'#879396', edgePath:'#526078', font:'#14110d' }
     }
   };
@@ -86,7 +86,13 @@
     var palette = cleanPalette(root.getAttribute('data-gg-palette') || 'ember');
     var mode = cleanMode(root.getAttribute('data-gg-mode') || 'light');
     var base = graphPalettes[palette][mode] || graphPalettes.ember.dark;
-    return { accent: base.path, accent2: base.regular, accent3: base.bot };
+    var soft = {
+      ember: { light: '#e3dcfa', dark: '#d9cbff' },
+      reef: { light: '#dce8ff', dark: '#d2e2ff' },
+      iris: { light: '#f9dcea', dark: '#ffdaeb' },
+      graphite: { light: '#dce1ed', dark: '#e4ebf8' }
+    };
+    return { accent: base.path, accent2: base.regular, accent3: soft[palette][mode] };
   }
 
   function getThemeCustom() {
@@ -188,7 +194,13 @@
     var shell = document.getElementById('giftgraph-shell');
     if (!shell || !shell.dataset || !shell.dataset.meta) return null;
     try {
-      return JSON.parse(shell.dataset.meta);
+      var meta = JSON.parse(shell.dataset.meta);
+      // Archived graphs marked the destination as an ordinary path node.
+      if (meta && meta.nodes && Array.isArray(meta.paths) && meta.paths.length > 1) {
+        var end = meta.paths[meta.paths.length - 1];
+        if (meta.nodes[end] && end !== meta.start) meta.nodes[end].kind = 'end';
+      }
+      return meta;
     } catch (e) {
       return null;
     }
@@ -220,7 +232,7 @@
       if (edge.count == null || !Number.isFinite(Number(edge.count))) hasGiftCounts = false;
       else gifts += Math.max(0, Number(edge.count));
     });
-    var numericId = /^id_?\d+$/.test(String(id));
+    var numericId = /^(?:id_?)?\d+$/.test(String(id));
     var username = String(info.label || id).replace(/^@/, '');
     if (info.anonymous || info.kind === 'anonymous' || numericId || !/^[a-z][a-z0-9_]{4,31}$/i.test(username)) username = '';
     return {
@@ -229,6 +241,7 @@
       connections: peers.size, gifts: hasGiftCounts ? gifts : null,
       peers: Array.from(peers),
       mutual: mutualPeers.size, username: username,
+      profileUrl: info.anonymous || info.kind === 'anonymous' ? '' : username ? 'https://t.me/' + username : numericId ? 'tg://user?id=' + String(id).replace(/^id_?/, '') : '',
       identity: numericId ? String(id).replace(/^id_?/, '') : String(id)
     };
   }
@@ -337,13 +350,16 @@
       element('dt', '', stat[0], cell);
       element('dd', '', stat[1], cell);
     });
-    var more = element('div', 'gg-node-more' + (data.username ? ' has-profile' : ''), null, body);
+    var more = element('div', 'gg-node-more' + (data.profileUrl ? ' has-profile' : ''), null, body);
     var extra = element('details', 'gg-node-extra', null, more);
     element('summary', '', nodeDetailsText('Подробнее', 'More details'), extra);
     var content = element('div', 'gg-node-extra-content', null, extra);
     element('p', 'gg-node-identity', (data.username ? 'Username: @' + data.username : 'ID: ' + data.identity), content);
     if (data.info.kind === 'start' || data.info.kind === 'path') {
       element('span', 'gg-node-role', data.info.kind === 'start' ? nodeDetailsText('Начало поиска', 'Search start') : nodeDetailsText('На найденном пути', 'On the found path'), content);
+    }
+    if (data.info.kind === 'end') {
+      element('span', 'gg-node-role', nodeDetailsText('Конец цепочки', 'Chain end'), content);
     }
     if (Number.isFinite(data.info.level)) {
       element('p', 'gg-node-level', nodeDetailsText('Уровень от начала поиска: ', 'Level from search start: ') + data.info.level, content);
@@ -361,14 +377,24 @@
     copy.setAttribute('aria-label', data.username ? nodeDetailsText('Копировать ник', 'Copy username') : nodeDetailsText('Копировать ID', 'Copy ID'));
     copy.title = data.username ? nodeDetailsText('Копировать ник', 'Copy username') : nodeDetailsText('Копировать ID', 'Copy ID');
     copy.addEventListener('click', function () { copyNodeIdentity(data); });
-    if (data.username) {
+    if (data.profileUrl) {
       var profile = element('a', 'gg-node-action gg-node-profile', null, actions);
     profile.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-11 11M10 3H3v18h18v-7"/></svg>';
       profile.setAttribute('aria-label', nodeDetailsText('Открыть Telegram', 'Open Telegram'));
       profile.title = nodeDetailsText('Открыть Telegram', 'Open Telegram');
-      profile.href = 'https://t.me/' + data.username;
+      profile.href = data.profileUrl;
       profile.target = '_blank';
       profile.rel = 'noopener noreferrer';
+      profile.addEventListener('click', function (event) {
+        var app = window.Telegram && window.Telegram.WebApp;
+        if (data.username && app && app.platform !== 'unknown' && typeof app.openTelegramLink === 'function') {
+          event.preventDefault();
+          app.openTelegramLink(data.profileUrl);
+        }
+      });
+      if (!data.username) {
+        element('p', 'gg-node-note', nodeDetailsText('Переход по ID зависит от клиента Telegram и доступности профиля.', 'Opening by ID depends on your Telegram client and profile availability.'), content);
+      }
     }
     element('p', 'gg-node-note', nodeDetailsText('Данные только из этого графа. Взаимные подарки учтены суммарно.', 'Data from this graph only. Mutual gifts are counted together.'), content);
     if (data.peers.length) {
@@ -484,13 +510,12 @@
       colors.edgePath = custom.accent;
     }
     if (custom.accent2) colors.regular = custom.accent2;
-    if (custom.accent3) colors.bot = custom.accent3;
     return colors;
   }
 
   function nodeFill(info, colors) {
     if (!info) return colors.regular;
-    if (info.kind === 'start') return colors.start;
+    if (info.kind === 'start' || info.kind === 'end') return colors.start;
     if (info.kind === 'path') return colors.path;
     if (info.kind === 'anonymous' || info.anonymous) return colors.anonymous;
     if (info.kind === 'bot' || info.is_bot) return colors.bot;
@@ -499,7 +524,8 @@
   }
 
   function nodeFontSize(info, fallback) {
-    var size = Number(fallback) || (!info ? 13 : info.kind === 'start' ? 17 :
+    if (info && (info.kind === 'start' || info.kind === 'end')) return Math.round(Math.max(17, Number(fallback) || 0) * 1.45);
+    var size = Number(fallback) || (!info ? 13 :
       ['anonymous', 'bot', 'promo'].indexOf(info.kind) !== -1 ? 10 : 13);
     // Small graphs can keep readable labels in overview without covering a
     // dense archive graph with hundreds of overlapping names.
@@ -512,12 +538,14 @@
   }
 
   function nodeShape(info) {
-    return 'dot';
+    return info && info.kind === 'end' ? 'diamond' : 'dot';
   }
 
   function nodeBorder(info, colors) {
     if (!info) return colors.regular;
-    if (info.kind === 'start') return colors.font;
+    if (info.kind === 'start' || info.kind === 'end') {
+      return cleanMode(root.getAttribute('data-gg-mode')) === 'dark' ? '#121621' : '#f5f7fb';
+    }
     if (info.kind === 'path') return colors.path;
     if (info.kind === 'anonymous' || info.anonymous) return colors.anonymous;
     if (info.kind === 'bot' || info.is_bot) return colors.bot;
@@ -575,22 +603,24 @@
         var info = meta.nodes[id] || {};
         var base = graphBase.nodes && graphBase.nodes[id] ? graphBase.nodes[id] : {};
         var fill = nodeFill(info, colors);
+        var border = nodeBorder(info, colors);
+        var endpoint = info.kind === 'start' || info.kind === 'end';
         var font = Object.assign({}, base.font || {}, {
           color: colors.font,
           face: 'Segoe UI, system-ui, sans-serif',
           strokeWidth: 0,
           size: nodeFontSize(info, base.fontSize),
-          bold: info.kind === 'start'
+          bold: endpoint
         });
         return {
           id: id,
           shape: nodeShape(info),
-          borderWidth: info.kind === 'start' ? 2 : 1.5,
+          borderWidth: endpoint ? 4 : 1.5,
           color: {
             background: fill,
-            border: nodeBorder(info, colors),
-            highlight: { background: fill, border: colors.path },
-            hover: { background: fill, border: colors.path }
+            border: border,
+            highlight: { background: fill, border: endpoint ? border : colors.path },
+            hover: { background: fill, border: endpoint ? border : colors.path }
           },
           font: font,
           title: graphNodeTitle(id, info)
@@ -758,15 +788,17 @@
     var nodeUpdates = Object.keys(graphBase.nodes || {}).map(function (id) {
       var base = graphBase.nodes[id];
       var info = meta && meta.nodes ? meta.nodes[id] : null;
+      var endpoint = info && (info.kind === 'start' || info.kind === 'end');
       var font = Object.assign({}, base.font || {}, {
         color: colors.font,
         strokeWidth: 0,
+        bold: !!endpoint,
         size: Math.round(Math.max(clamp(nodeFontSize(info, base.fontSize) * clamp(nodeScale, 0.7, 1.55), 12, 36),
           labelMinimum))
       });
       return {
         id: id,
-        size: clamp(base.size * nodeScale, 6, 78),
+        size: clamp((endpoint ? Math.max(44, base.size) : base.size) * nodeScale, 6, 78),
         font: font
       };
     });
