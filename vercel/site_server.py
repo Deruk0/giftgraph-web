@@ -226,7 +226,7 @@ TOOLBAR_HTML = """
       var label = btn.querySelector('.tb-btn-label');
       var orig = label ? label.textContent : btn.textContent;
       var i18n = window.GiftGraphI18n;
-      navigator.clipboard.writeText(window.location.href).then(function(){
+      navigator.clipboard.writeText(window.location.origin + window.location.pathname).then(function(){
         var copied = i18n && i18n.t ? i18n.t('copied') : 'Скопировано';
         if (label) label.textContent = copied;
         else btn.textContent = copied;
